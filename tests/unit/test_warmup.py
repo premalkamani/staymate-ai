@@ -1,4 +1,4 @@
-"""Ledger warm-up from the dynamic-variables webhook (C1, D-027).
+"""Ledger warm-up from the dynamic-variables webhook.
 
 The ping runs concurrently with the KV work and is cancelled when that work ends: it never delays the response
 and nothing keeps running after it (Telnyx documents no background execution after the response).

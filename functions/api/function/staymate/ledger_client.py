@@ -1,4 +1,4 @@
-"""HMAC-signed HTTP client for the staymate-ledger bridge (SPEC §5)."""
+"""HMAC-signed HTTP client for the staymate-ledger bridge."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ class LedgerUnavailable(RuntimeError):
 
     `ambiguous`: the request may have reached the ledger and committed (read timeout, dropped connection,
     gateway 5xx, unreadable 200). A write that failed ambiguously must be reconciled, never reported as
-    "not done" (SPEC §6.5). `retryable`: repeating the same request can help (false for auth/config errors).
+    "not done". `retryable`: repeating the same request can help (false for auth/config errors).
     """
 
     def __init__(self, reason: str, ambiguous: bool = False, retryable: bool = True) -> None:
@@ -91,7 +91,7 @@ class LedgerClient:
         return await self.call("POST", "/v1/quote", body, trace_id, timeout_s)
 
     async def preview_quote(self, body: dict[str, Any], trace_id: str) -> dict[str, Any]:
-        """Read-only quote details for the booking read-back (D-026)."""
+        """Read-only quote details for the booking read-back."""
         return await self.call("POST", "/v1/quote/preview", body, trace_id)
 
     async def book(self, body: dict[str, Any], trace_id: str, timeout_s: float | None = None) -> dict[str, Any]:
@@ -104,5 +104,5 @@ class LedgerClient:
         return await self.call("POST", "/v1/cancel", body, trace_id, timeout_s)
 
     async def decline(self, body: dict[str, Any], trace_id: str, timeout_s: float | None = None) -> dict[str, Any]:
-        """Revoke a declined confirmation token (D-028): raises the target's watermark; idempotent."""
+        """Revoke a declined confirmation token: raises the target's watermark; idempotent."""
         return await self.call("POST", "/v1/decline", body, trace_id, timeout_s)

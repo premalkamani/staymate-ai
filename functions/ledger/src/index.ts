@@ -1,7 +1,6 @@
 /**
  * staymate-ledger entry point: exports the actor class and the HTTP handler.
- * Entry shape follows the CLI actor scaffold (docs/VALIDATION.md V3); confirm with
- * `telnyx-edge dev` before the first ship (SPEC §13 P3).
+ * Entry shape follows the CLI actor scaffold.
  */
 import type { ActorNamespace } from "@telnyx/edge-runtime";
 import { bridgeConfigFromEnv, handleBridge } from "./bridge.ts";

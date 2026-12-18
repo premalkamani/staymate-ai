@@ -14,11 +14,11 @@
  *  stats -> Stats          meta -> {...}  purge/cursor -> string
  *  rate/<kind>/<hour>      -> number      (integration-level abuse caps, see RATE_LIMITS)
  *
- * Credentials (D-028): new bookings get a six-digit numeric reference (crypto-random, unique, checked inside
- * the booking transaction) and a four-digit verification code (derived by the API, stored only as a peppered
- * HMAC). Legacy SMxxxxxx references with six-digit codes stay valid for lookup and cancellation.
+ * Credentials: new bookings get a six-digit numeric reference (crypto-random, unique, checked inside
+ * the booking transaction) and a four-digit verification code (derived by the API, stored only as a
+ * peppered HMAC). Legacy SMxxxxxx references with six-digit codes stay valid for lookup and cancellation.
  *
- * Confirmation revocation (D-028): a declined confirmation token is revoked by a per-target watermark: the
+ * Confirmation revocation: a declined confirmation token is revoked by a per-target watermark: the
  * token's own issue time (ms, signed inside the token) is stored on the quote (booking) or the booking
  * (cancellation) as `declined_upto = max(old, issued_ms)`. book/cancel reject a token issued at or before the
  * watermark in the same transaction as the write. Newer tokens (a fresh phase one) stay valid.
@@ -29,14 +29,15 @@ import type {
 } from "./types.ts";
 
 export const LEDGER_NAME = "staymate-grand";
-/** Project prefix for every secret/env name: Edge secrets are org-scoped (SPEC §13 P11, D-017). */
+/** Project prefix for every secret/env name: Edge secrets are org-scoped, so generic names would collide
+ * with another project in the same org. */
 export const ENV_PREFIX = "STAYMATE_CC_";
 export const ROOMS: Record<RoomCode, { capacity: number; max_guests: number }> = {
   standard: { capacity: 5, max_guests: 2 },
   deluxe: { capacity: 3, max_guests: 3 },
   suite: { capacity: 2, max_guests: 4 },
 };
-/** Legacy (pre-D-028) reference alphabet: SM + 6 of these. New references are 6 decimal digits. */
+/** Legacy reference alphabet: SM + 6 of these. New references are 6 decimal digits. */
 export const REF_ALPHABET = "ACDEFHJKMNPRTUVWXY3479";
 export const REF_DIGITS = 6;
 /** Allocation attempts before giving up (1,000,000 numeric references; collisions are checked in-transaction). */
@@ -54,7 +55,7 @@ export const PURGE_BATCH = 50;
  * what a leaked integration token (or a looping assistant) can do: quotes write storage, bookings hold
  * inventory. Real traffic for a 10-room hotel is far below both. */
 export const RATE_LIMITS = { quote: 600, book: 30 } as const;
-/** Hotel-wide cap on failed verifications per hour (D-028). Four-digit codes are a demo-usability choice; per
+/** Hotel-wide cap on failed verifications per hour. Four-digit codes are a demo-usability choice; per
  * reference (5 → 15 min lock) and per caller (10/h) limits still apply, and this bounds guessing spread across
  * many references or callers. When reached, every lookup/cancel returns `locked` until the next hour. */
 export const VERIFY_FAIL_HOURLY_CAP = 60;
@@ -244,7 +245,7 @@ export class LedgerCore {
   }
 
   /**
-   * Read-only view of a quote for the booking read-back (two-phase confirmation, D-026). Writes nothing and
+   * Read-only view of a quote for the booking read-back (two-phase confirmation). Writes nothing and
    * counts nothing; same session check as book(). A consumed quote keeps its details (status "consumed") so a
    * retry of a booking that already committed can still be confirmed and replayed: book() alone decides
    * replay (same name) vs conflict.
@@ -466,7 +467,7 @@ export class LedgerCore {
   }
 
   /**
-   * Revoke a declined confirmation token (D-028). The API calls this only after verifying the token's MAC (so
+   * Revoke a declined confirmation token. The API calls this only after verifying the token's MAC (so
    * the target and issue time are authentic and bound to this operation). Raises the target's watermark to the
    * token's issue time; never lowers it, so a repeated or older decline cannot affect a newer token. Idempotent.
    * A booking that already committed is left alone (`consumed`): a decline after success changes nothing.

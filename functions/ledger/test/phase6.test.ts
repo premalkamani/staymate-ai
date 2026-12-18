@@ -1,4 +1,4 @@
-/** Phase 6 review corrections: code-key rotation recovery, hotel-wide abuse caps, env-name isolation. [Sim] */
+/** Code-key rotation recovery, hotel-wide abuse caps, env-name isolation. Local simulation. */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { bridgeConfigFromEnv } from "../src/bridge.ts";
@@ -83,7 +83,7 @@ describe("hotel-wide hourly caps (static-token abuse protection)", () => {
   });
 });
 
-describe("env-name isolation (P11)", () => {
+describe("env-name isolation", () => {
   it("reads only STAYMATE_CC_-prefixed bridge keys", () => {
     assert.equal(ENV_PREFIX, "STAYMATE_CC_");
     const other = bridgeConfigFromEnv({ LEDGER_HMAC_KEY: "other-project", LEDGER_ADMIN_KEY: "other-admin" });

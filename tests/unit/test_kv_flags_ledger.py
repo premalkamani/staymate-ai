@@ -64,7 +64,7 @@ async def test_kv_transport_error():
     await client.aclose()
 
 
-# ---------------------------------------------------------------- C3 booking flag
+# ---------------------------------------------------------------- booking flag
 
 class Clock:
     def __init__(self):

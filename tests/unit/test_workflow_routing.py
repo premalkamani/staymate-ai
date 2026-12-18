@@ -1,4 +1,4 @@
-"""Workflow routing fixes after the first live voice calls (DEBUGLOG #25), for all three assistant variants.
+"""Workflow routing rules for all three assistant variants, from the first live voice calls.
 
 Live: the call stayed in `intent` and MCP tools ran from it; "bye" / "hang up" never reached the hangup tool;
 a lookup `invalid_request` was described as "not found". Telnyx docs: MCP tools are offered on every node (no
@@ -119,7 +119,7 @@ def test_anything_else_treats_no_thank_you_as_end_of_call(variant):
 
 
 def test_a_plain_no_elsewhere_is_not_a_hangup(variant):
-    """A no ends the call only as the answer to "anything else?" (D-025 as amended 2026-12-17); in a
+    """A no ends the call only as the answer to "anything else?" — in a
     confirmation step a no (or "no thank you") is a decline, never a goodbye."""
     _, flow = variant
     nodes, out, _ = graph(flow)
@@ -145,7 +145,7 @@ def test_call_ending_phrases_requested_by_the_owner(variant):
 
 
 def test_declining_a_confirmation_never_ends_the_call():
-    """D-028: a no / change goes through the tool (which revokes the token) and is routed by its result."""
+    """A no / change goes through the tool (which revokes the token) and is routed by its result."""
     for flow in (VARIANTS["transfer"], VARIANTS["no_transfer"]):
         _, out, _ = graph(flow)
         routes = {(e["condition"]["expression"]["right"]["value"], e["target"]["node_id"])
@@ -189,7 +189,7 @@ def test_status_expression_edges_are_never_stale(variant):
         assert var in ac.STATUS_EDGE_RESETS, f"{e['id']}: {var} is never reset"
         assert (ac.STATUS_EDGE_RESETS[var], var) in resets
     if "booking_confirm" in {e["start_node_id"] for e in flow["edges"]}:
-        # booking_status (D-028, #33): booking_confirm is entered from booking_collect ONLY by the expression
+        # booking_status: booking_confirm is entered from booking_collect ONLY by the expression
         # needs_confirmation (never by the model), or back from the read-again speak node. That value can only be
         # stale if booking_confirm (where it holds) were left without a new tool result: every exit of
         # booking_confirm is an expression on a DIFFERENT booking_status value, the read-again loop (which
@@ -255,7 +255,7 @@ def test_lookup_distinguishes_invalid_request_not_found_locked_and_error():
         assert "It does not mean the booking does not exist" in text
         assert "without saying which one was wrong" in text                 # no reference/code enumeration
         assert "Pass them as plain digits and letters" in text              # spoken digits / legacy NATO words
-        assert "six digits" in text and "four digits" in text                # D-028 numeric credentials
+        assert "six digits" in text and "four digits" in text                # numeric credentials
         assert "not by name, phone number or email" in text                 # no invented lookup methods
         assert "invalid_request or not_found" in flat(nodes["cancel_confirm"]["instructions"])
 
@@ -271,7 +271,7 @@ def test_confirmation_rules_unchanged():
             assert "say only what the tool" in text
             assert "A yes that was about something else" in text and "ask the question again" in text
         # phase one never carries a token; its result carries the read-back with the name spelled, so there is no
-        # separate spelling question whose yes could be mistaken for a booking confirmation (DEBUGLOG #26, #33)
+        # separate spelling question whose yes could be mistaken for a booking confirmation
         bc = flat(nodes["booking_collect"]["instructions"])
         assert "WITHOUT a confirmation_token" in bc and "do not add a separate spelling question" in bc
         assert "WITHOUT a confirmation_token" in flat(nodes["cancel_prepare"]["instructions"])
@@ -321,11 +321,11 @@ def test_apply_reports_and_renders_the_experimental_flag(tmp_path):
     assert flagged == set(ac.ROUTING_NODES)
 
 
-# ------------------------------------------------------------------ 7. stale confirmation state (D-026)
+# ------------------------------------------------------------------ 7. stale confirmation state
 
 def _apply(variables: dict, tool: str, result: dict) -> dict:
     """What MCP store_fields_as_variables does with one tool result: a missing value_path leaves the variable
-    unchanged (VALIDATION V15 Q4)."""
+    unchanged (live-observed behaviour)."""
     out = dict(variables)
     for f in ac.STORE_FIELDS:
         if f["tool_name"] != tool:

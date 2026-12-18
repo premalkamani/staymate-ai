@@ -1,4 +1,4 @@
-# Telnyx Edge umbrella manifest for the HotelLedger actor + HMAC bridge (TypeScript; D-011).
+# Telnyx Edge umbrella manifest for the HotelLedger actor + HMAC bridge (TypeScript).
 # Shape follows the CLI v0.8.0 `new-func --actor` template: name, main, compatibility_date, [[actors]],
 # [edge_compute]. `ship` requires [edge_compute] func_id/func_name; the function is created once with
 # `telnyx-edge new-func` and scripts/deploy.py writes that block below (account-specific id, not a secret).

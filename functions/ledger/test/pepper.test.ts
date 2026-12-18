@@ -1,4 +1,5 @@
-// Pepper source for the deployed actor (docs/DEBUGLOG.md #23): process.env first, then [[secrets]].
+// Pepper source: process.env first (local dev server and tests), then the [[secrets]] binding
+// (deployed actor runtime).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PEPPER_SECRET_HANDLE, readPepper } from "../src/hotel-ledger.ts";

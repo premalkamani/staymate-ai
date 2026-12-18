@@ -9,13 +9,12 @@ dist/
 !.env.example
 *.local.json
 .telnyx/
-reports/*.tmp
 .deploy/
 .coverage
 .mypy_cache/
 *.log
 
-# Live evidence and operator artefacts (D-028): conversation exports, call transcripts/recordings, platform logs
+# Live evidence and operator artefacts: conversation exports, call transcripts/recordings, platform logs
 # and review archives contain caller speech, phone numbers and booking credentials. Never commit them; keep
 # sanitized excerpts in docs/ instead.
 call_review*/

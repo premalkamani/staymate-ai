@@ -1,9 +1,8 @@
 """ASGI application for staymate-api: routes /health, /ready, /dv and /mcp.
 
 The Edge runtime calls `handle(scope, receive, send)` per request and does not document ASGI
-lifespan events (VALIDATION V2/V4). FastMCP's session manager needs its lifespan running, so the
-router starts it lazily on the first /mcp request (and restarts it if the event loop changed).
-Platform behavior of this bridge is pending probe P1.
+lifespan events. FastMCP's session manager needs its lifespan running, so the router starts it
+lazily on the first /mcp request (and restarts it if the event loop changed).
 """
 
 from __future__ import annotations
@@ -192,7 +191,7 @@ class App:
         if body is None:
             return await _json(send, 413, {"error": "payload_too_large"})
         headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", [])}
-        warm = self._ledger.ping if self.settings.ledger_url else None    # D-027: bounded by the dv work
+        warm = self._ledger.ping if self.settings.ledger_url else None    # bounded by the /dv work
         status, payload = await handle_dynamic_variables(body, headers, self.settings, self._kv, self.flags,  # type: ignore[arg-type]
                                                          warm=warm)  # type: ignore[union-attr]
         await _json(send, status, payload)
@@ -241,7 +240,7 @@ class App:
         except asyncio.TimeoutError:
             kv_r = ledger_r = {"ok": False, "reason": "timeout"}
         # Platform-injected Telnyx API settings ([telnyx] binding): presence only, never values. The base-URL
-        # host goes to the private runtime log only (KV 401 diagnosis, docs/DEBUGLOG.md #22).
+        # host goes to the private runtime log only (used to diagnose KV 401s).
         base_url = os.environ.get("TELNYX_API_BASE_URL", "")
         checks = {"config": {"ok": not missing, "missing": missing}, "kv": kv_r, "ledger": ledger_r,
                   "kv_backend": type(self._kv).__name__,

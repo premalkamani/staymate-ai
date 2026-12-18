@@ -1,4 +1,4 @@
-"""Telnyx Edge Python entry point (contract from the CLI scaffold, VALIDATION V2):
+"""Telnyx Edge Python entry point (contract from the CLI scaffold):
 module-level `new()` returning an object with `async handle(scope, receive, send)`."""
 
 from __future__ import annotations

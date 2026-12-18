@@ -1,11 +1,11 @@
 """Smoke test a running staymate-api (local or deployed): /health, /ready, MCP initialize + tools/list,
 hotel information, and (with --book) availability → booking → lookup → cancellation.
 
-Booking and cancellation are two-phase (D-026): phase one (no confirmation_token) returns needs_confirmation with
+Booking and cancellation are two-phase: phase one (no confirmation_token) returns needs_confirmation with
 a read-back and a token and writes nothing; phase two sends the token with caller_confirmed true. The smoke test
 also checks that an immediate phase two is refused (too_soon → "read it back again") before waiting
---confirm-wait seconds (> the service's 6 s minimum token age), and (D-028) that a declined cancellation token is
-revoked: its replay is refused, the booking stays, and a fresh confirmation then cancels it. It checks the new
+--confirm-wait seconds (> the service's 6 s minimum token age), and that a declined cancellation token is
+revoked: its replay is refused, the booking stays, and a fresh confirmation then cancels it. It checks the
 credential formats (six-digit reference, four-digit code) without printing the code.
 
 The API URL comes from --api-url, STAYMATE_CC_API_URL or .deploy/state.json (scripts/api_url.py).
@@ -64,7 +64,7 @@ def main() -> int:
         tools = r.json().get("result", {}).get("tools", []) if r.status_code == 200 else []
         names = [t["name"] for t in tools]
         step("mcp tools/list", len(names) == 5, ",".join(names))
-        # D-026: the deployed API has the two-phase schema (confirmation_token; caller_confirmed not required)
+        # The deployed API has the two-phase schema (confirmation_token; caller_confirmed not required)
         for t in tools:
             if t["name"] in ("create_booking", "cancel_booking"):
                 schema = t.get("inputSchema", {})

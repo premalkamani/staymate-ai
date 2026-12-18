@@ -138,7 +138,7 @@ async def test_create_booking_confirmed_and_code_derived():
 
 
 async def test_create_booking_requires_confirmation():
-    """caller_confirmed false with a token is the caller's no (D-028): revoke, never book."""
+    """caller_confirmed false with a token is the caller's no: revoke, never book."""
     ledger = FakeLedger({"decline": {"status": "declined"}})
     r = await service(ledger).create_booking(phase2({"quote_id": QID, "guest_name": "Ann Lee", "caller_confirmed": False}), STATIC)
     assert r["status"] == "declined" and [c[0] for c in ledger.calls] == ["decline"]

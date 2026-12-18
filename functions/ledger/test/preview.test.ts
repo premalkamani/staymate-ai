@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { QUOTE_TTL_MS } from "../src/core.ts";
 import { bookReq, quoteId, snapshot, world } from "./helpers.ts";
 
-// Two-phase confirmation (D-026): the API reads a quote back to the caller before booking. The preview must be
+// Two-phase confirmation: the API reads a quote back to the caller before booking. The preview must be
 // read-only and apply the same session binding as book().
 describe("previewQuote", () => {
   it("returns the quoted stay without writing anything", async () => {

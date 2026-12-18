@@ -1,8 +1,7 @@
 """Register the MCP server and create/update the Telnyx AI Assistant from scripts/assistant_config.py.
 
 DRY RUN by default: renders every payload from the environment, validates it and prints a redacted summary.
-`--live` calls the Telnyx REST API (owner approval required, D-009). Endpoints, from the API reference
-(docs/VALIDATION.md V11):
+`--live` calls the Telnyx REST API (owner approval required). Endpoints, from the API reference:
   POST /v2/integration_secrets               {identifier, type: "bearer", token}   (--create-secret)
   POST /v2/ai/mcp_servers                    → MCPServer object, id at top level
   GET  /v2/ai/mcp_servers/{id}               MCPServer: id, name, type, url, api_key_ref, allowed_tools,
@@ -31,11 +30,11 @@ Inputs (STAYMATE_CC_ prefix; .env.example):
   HANGUP_TOOL_ID     shared hangup tool (Portal → AI Tools)
   FRONT_DESK_NUMBER  spoken fallback number (E.164)
   MCP_SERVER_ID      optional: reuse an existing MCP server instead of creating one; with --update-mcp, the
-                     registration to refresh (e.g. after store_fields_as_variables changed, D-026)
+                      registration to refresh (e.g. after store_fields_as_variables changed)
   ASSISTANT_ID       optional: update this assistant instead of creating one
   EXPERIMENTAL_NODE_TOOLS  "1": add tools_mode "replace" + empty shared_tool_ids to the routing-only nodes
-                     (intent, returning_intent, anything_else). Effect on MCP tools unverified (probe P16); off
-                     by default
+                      (intent, returning_intent, anything_else). Effect on MCP tools unverified; off
+                      by default
   profile overrides  ASSISTANT_MODEL, FALLBACK_MODEL, STT_MODEL, STT_LANGUAGE, TTS_VOICE, VOICE_SPEED, …
 TELNYX_API_KEY (unprefixed, the operator's key) is needed only with --live.
 Created ids are saved to .deploy/state.json so a re-run updates instead of duplicating.

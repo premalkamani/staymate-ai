@@ -166,7 +166,7 @@ describe("book", () => {
   });
 });
 
-describe("C4 atomicity", () => {
+describe("atomicity", () => {
   it("a multi-night booking with one full night leaves every night unchanged", async () => {
     const { api, storage } = world();
     // Quote three nights (20th–22nd) while all are free, then fill only the last night

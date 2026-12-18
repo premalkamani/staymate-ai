@@ -62,8 +62,8 @@ class Harness:
 
     async def tool(self, name: str, args: dict[str, Any], headers: dict | None = None,
                    two_phase: bool = True) -> dict[str, Any]:
-        """A confirmed booking/cancellation (`caller_confirmed: true`, no token) runs both phases like the assistant
-        does (D-026): phase one returns `needs_confirmation` + token, phase two sends it. `two_phase=False` sends
+        """A confirmed booking/cancellation (`caller_confirmed: true`, no token) runs both phases the way the
+        assistant does: phase one returns `needs_confirmation` + token, phase two sends it. `two_phase=False` sends
         exactly `args` once."""
         if (two_phase and name in ("create_booking", "cancel_booking") and args.get("caller_confirmed") is True
                 and "confirmation_token" not in args):

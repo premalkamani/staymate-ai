@@ -84,7 +84,7 @@ def test_reference_normalization_and_spelling():
     assert speech.REFERENCE_PATTERN.match("SMK7P3AX")
     assert not speech.REFERENCE_PATTERN.match("SMK7P3A0")   # 0 not in alphabet
     assert speech.spell_reference("SMK7P3AX") == "S, M, K as in Kilo, seven, P as in Papa, three, A as in Alpha, X as in X-ray"
-    # D-028 numeric references and four-digit codes: digit by digit, leading zeros kept (strings)
+    # numeric references and four-digit codes: digit by digit, leading zeros kept (strings)
     assert speech.REFERENCE_PATTERN.match("583729") and speech.REFERENCE_PATTERN.match("004567")
     assert not speech.REFERENCE_PATTERN.match("58372") and not speech.REFERENCE_PATTERN.match("5837290")
     assert speech.spell_reference("583729") == "five, eight, three, seven, two, nine"
@@ -143,7 +143,7 @@ def test_booking_access_input_normalizes():
     for bad in ({"reference": "XX123456"}, {"verification_code": "12345"}, {"verification_code": "12a456"}):
         with pytest.raises(ValidationError):
             BookingAccessInput(**{"reference": "SMK7P3AX", "verification_code": "042913", **bad})
-    # Two-phase (D-026): without a token the call is phase one (read-back only), so confirmation is optional
+    # Two-phase: without a token the call is phase one (read-back only), so confirmation is optional
     # in the schema and enforced by the service.
     m = CancelBookingInput(reference="SMK7P3AX", verification_code="042913")
     assert m.caller_confirmed is False and m.confirmation_token is None

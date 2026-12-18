@@ -1,5 +1,5 @@
 """Seed or update KV documents (`config/flags`, `hotel/info`). DRY RUN by default; `--live` writes to the
-namespace in STAYMATE_CC_KV_NAMESPACE_ID using TELNYX_API_KEY (owner approval required, D-009).
+namespace in STAYMATE_CC_KV_NAMESPACE_ID using TELNYX_API_KEY (owner approval required).
 
     python scripts/seed_kv.py                       # show what would be written
     python scripts/seed_kv.py --booking off --live  # flip the booking flag without redeploying

@@ -1,7 +1,7 @@
-"""Timeouts are total wall-clock bounds (MCP tool-timeout budget, SPEC §6).
+"""Timeouts are total wall-clock bounds (the MCP tool-timeout budget depends on it).
 
 httpx applies `timeout=` per phase (connect, write, each read). A server that trickles its response stays under
-every per-read timeout while the request as a whole runs on: measured 16.1 s with timeout=1.0 (VALIDATION V15).
+every per-read timeout while the request as a whole runs on: measured 16.1 s with timeout=1.0.
 These tests use a real localhost TCP server, not a mock transport.
 """
 
@@ -79,7 +79,7 @@ async def test_kv_timeout_is_total(trickle_server, op):
 
 
 async def test_kv_per_call_timeout_override_is_total(trickle_server):
-    """#32: the flag reader's per-attempt bound replaces the client's 3 s for that call only."""
+    """The flag reader's per-attempt bound replaces the client's 3 s for that call only."""
     url, _ = trickle_server
     async with httpx.AsyncClient() as http:
         kv = TelnyxKV(http, url, "ns", "api-key", timeout_s=3.0)

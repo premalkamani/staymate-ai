@@ -5,9 +5,9 @@ import type { Result, Store } from "./types.ts";
 
 /**
  * `[[secrets]]` handle for the verification-code pepper (functions/ledger/telnyx.toml). Actors run in their own
- * runtime: project secrets reach the function's fetch handler as process.env, but not the actor (live
- * 2026-12-15: book failed with "STAYMATE_CC_VERIFICATION_PEPPER is not configured"). The documented way for an
- * actor is `this.env.SECRETS.get(handle)` (docs/DEBUGLOG.md #23).
+ * runtime: project secrets reach the function's fetch handler as process.env, but not the actor (observed live:
+ * book failed with "STAYMATE_CC_VERIFICATION_PEPPER is not configured"). The documented way for an actor is
+ * `this.env.SECRETS.get(handle)`.
  */
 export const PEPPER_SECRET_HANDLE = "VERIFICATION_PEPPER";
 

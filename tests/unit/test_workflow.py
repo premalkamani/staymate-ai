@@ -63,7 +63,7 @@ def test_prompt_nodes_append_and_scope_tools():
             assert "do not call any tool" not in node["instructions"].lower()  # LLM edges are tool calls on voice
             for t in node.get("allowed_mcp_tools", []):
                 used[t].append(nid)
-    # each tool on exactly one node, except the two-phase write tools: phase one and phase two (D-026)
+    # each tool on exactly one node, except the two-phase write tools: phase one and phase two
     assert dict(used) == {"check_room_availability": ["booking_collect"],
                           "create_booking": ["booking_collect", "booking_confirm"],
                           "get_booking_details": ["manage_lookup"],
@@ -116,7 +116,7 @@ def test_speak_variables_have_defaults():
 
 
 def test_safe_defaults_and_disclosure():
-    assert ac.DEFAULT_VARIABLES["booking_enabled"] == "false"          # C3
+    assert ac.DEFAULT_VARIABLES["booking_enabled"] == "false"          # fail closed
     assert ac.DEFAULT_VARIABLES["is_returning"] == "false"
     welcome = NODES["welcome"]["message"]
     assert "AI assistant" in welcome and "recorded" in welcome and "person" in welcome
@@ -153,18 +153,18 @@ def test_every_tool_status_is_routed_or_handled_by_llm():
     """Each phase-two create_booking / cancel_booking status (other than invalid_request / not_found, which
     the LLM handles, and needs_confirmation, which only phase one returns) has an expression edge out of the
     confirming node. Phase one: both cancel_prepare and booking_collect route needs_confirmation by expression
-    (D-028; cancel_status is reset by the lookup, booking_status by availability and by every confirm result)."""
+    (cancel_status is reset by the lookup, booking_status by availability and by every confirm result)."""
     def routed(node):
         return {e["condition"]["expression"]["right"]["value"] for e in OUT[node]
                 if e["condition"]["type"] == "expression"}
     for node, tool in (("booking_confirm", "create_booking"), ("cancel_confirm", "cancel_booking")):
-        # temporarily_unavailable stays in the step on purpose: the caller can retry with the same token (#32)
+        # temporarily_unavailable stays in the step on purpose: the caller can retry with the same token
         assert TOOL_STATUSES[tool] - {"invalid_request", "not_found", "needs_confirmation",
                                       "temporarily_unavailable"} <= routed(node), node
         assert "temporarily_unavailable" not in routed(node)
         assert "needs_confirmation" not in routed(node)
     assert {"needs_confirmation", "cancelled", "locked", "error"} <= routed("cancel_prepare")
-    # The model can never move a booking into the confirm step: only the needs_confirmation result can (D-028, #33)
+    # The model can never move a booking into the confirm step: only the needs_confirmation result can
     assert not {"booking_readback", "booking_confirm"} & {e["target"]["node_id"] for e in OUT["booking_collect"]
                                                           if e["condition"]["type"] == "llm"}
     assert [e["target"]["node_id"] for e in OUT["booking_collect"] if e["condition"]["type"] == "expression"
@@ -172,7 +172,7 @@ def test_every_tool_status_is_routed_or_handled_by_llm():
 
 
 def test_enabled_features_use_schema_enum():
-    # create-assistant schema: enabled_features items enum telephony | messaging (lowercase); "TELEPHONY" → 400 (P6)
+    # create-assistant schema: enabled_features items enum telephony | messaging (lowercase); "TELEPHONY" → 400
     for asst in (ac.assistant(), ac.standalone_assistant()):
         assert asst["enabled_features"] == ["telephony"]
 

@@ -40,7 +40,7 @@ def main() -> int:
     print("local stack: api http://127.0.0.1:8000  ledger http://127.0.0.1:8787 (simulated actor runtime)")
     print("export STAYMATE_CC_LEDGER_HMAC_KEY to use scripts/race.py --ledger-url; "
           "MCP bearer: local-static-token-not-for-production")
-    # SIGTERM must also stop the child ledger process (it was left orphaned once — docs/DEBUGLOG.md #6).
+    # SIGTERM must also stop the child ledger process (otherwise it is left orphaned).
     signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
     try:
         uvicorn.run(App(settings=settings, kv=kv), host="127.0.0.1", port=8000, log_level="warning")

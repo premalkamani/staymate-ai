@@ -6,7 +6,7 @@
 [edge_compute]
 func_name = "staymate-cc-api"
 
-# Injects TELNYX_API_KEY for KV REST calls (docs/VALIDATION.md V5). [telnyx] is the CLI's current
+# Injects TELNYX_API_KEY for KV REST calls; [telnyx] is the CLI's current
 # singleton binding (`[[telnyx_api]]` is deprecated).
 [telnyx]
 binding = "TELNYX"

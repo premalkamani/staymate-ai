@@ -1,4 +1,4 @@
-"""Business logic for the five MCP tools. Every method returns the SPEC §6 envelope and never raises
+"""Business logic for the five MCP tools. Every method returns the common result envelope and never raises
 for business outcomes. Inputs arrive as raw dicts and are validated here, so validation failures
 become speakable `invalid_request` results instead of protocol errors."""
 
@@ -35,16 +35,16 @@ def _with_reset(result: dict[str, Any]) -> dict[str, Any]:
     return result
 BOOKING_OFF = "I'm sorry, I can't take new bookings by phone right now."
 TEMP_UNAVAILABLE = "I'm sorry, I couldn't reach our booking system just now"
-# Results routed to a prompt step on the caller's next turn (#33): the sentence still ends with a question, so the
-# caller's answer is what moves the call on, never a silent wait.
+# Results routed back to a prompt step: the sentence still ends with a question, so the caller's
+# answer is what moves the call on, never a silent wait.
 BOOK_RECONFIRM = ('Not booked: this confirmation can no longer be used (it expired or was withdrawn). Say exactly: '
-                  '"Before I book it, I need to read the details to you again. Shall I do that now?"' + " Say nothing "
-                  "else and do not use another tool now: the caller's answer is handled next.")
+                   '"Before I book it, I need to read the details to you again. Shall I do that now?"' + " Say nothing "
+                   "else and do not use another tool now: the caller's answer is handled next.")
 CANCEL_RECONFIRM = ('Not cancelled: this confirmation can no longer be used (it expired or was withdrawn). Say exactly: '
                     '"Before I cancel it, I need to read the booking to you again. Shall I do that now?"' + " Say "
                     "nothing else and do not use another tool now: the caller's answer is handled next.")
-# Live behaviour (2026-12-18, DEBUGLOG #33): after an MCP tool result the model always speaks once more in the SAME
-# node; an expression edge on the result fires only before the caller's next turn. So the result's message gives
+# After an MCP tool result the model always speaks once more in the SAME node; an expression edge on the
+# result fires only before the caller's next turn (observed on live calls). So the result's message gives
 # the exact sentence for that moment ("Say exactly"), and it always ends with a question, so the caller's answer
 # moves the call on: read-backs are spoken here and the answer goes straight to the confirm step; results that a
 # speak node announces (credentials, unknown outcome, trouble) get a short bridge question instead, so nothing is
@@ -155,13 +155,13 @@ class StayMateService:
         # The booking flag (KV, ~1 s via the binding proxy) and the quote (ledger) run in parallel. The flag still
         # decides: disabled or unreadable → booking_disabled, whatever the quote says. A quote made while the
         # flag is off is harmless: it stores an offer and holds no inventory, and create_booking re-reads the
-        # flag fresh before any reservation (DEBUGLOG #27, D1).
+        # flag fresh before any reservation.
         flag, quoted = await asyncio.gather(self.flags.booking(),
                                             self.ledger.quote(body, tid, timeout_s=self.settings.quote_timeout_s),
                                             return_exceptions=True)
         if isinstance(flag, BaseException) or flag.source == "unavailable":
             # KV could not be read: a temporary fault, not the hotel switching booking off. No edge routes on it,
-            # so the call stays here and the caller can try again (DEBUGLOG #32).
+            # so the call stays here and the caller can try again.
             return envelope("temporarily_unavailable", f"{TEMP_UNAVAILABLE}. Say that, then offer to check again; if "
                             "the caller agrees, use check_room_availability again with the same details.",
                             {"flag_source": "unavailable"}, trace_id=tid, retryable=True)
@@ -355,7 +355,7 @@ class StayMateService:
                                                "front desk team, who can help with it.", trace_id=tid)
         return self._access_failure(status, tid, "cancel_booking")
 
-    # ------------------------------------------------------------ two-phase confirmation (D-026)
+    # ------------------------------------------------------------ two-phase confirmation
 
     def _token_keys(self) -> list[bytes]:
         return [k for k in (self.settings.code_derivation_key, self.settings.code_derivation_key_previous) if k]
@@ -382,7 +382,7 @@ class StayMateService:
 
     async def _decline(self, op: str, token: str, params: dict[str, str], auth: AuthContext,
                        wants_changes: bool) -> dict[str, Any]:
-        """The caller said no to the read-back (D-028). Revokes the token at the ledger (watermark = its signed issue
+        """The caller said no to the read-back. Revokes the token at the ledger (watermark = its signed issue
         time) and clears the confirmation variables. No minimum age. An unusable token (malformed, expired, wrong
         operation or session) cannot be replayed anyway, so it is simply not sent. If the ledger cannot be reached
         the decline still stands for the call; the token then expires by its TTL (logged)."""

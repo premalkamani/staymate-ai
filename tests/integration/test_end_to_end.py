@@ -8,7 +8,7 @@ import json
 import httpx
 
 from function.staymate.security import decrypt_from_telnyx
-from tests.conftest import ENC_KEY, assert_no_secrets, iso_in
+from tests.conftest import ENC_KEY, STATIC_TOKEN, assert_no_secrets, iso_in
 from tests.integration.conftest import admin_headers
 
 CI, CO = iso_in(10), iso_in(12)
@@ -62,7 +62,7 @@ async def test_full_guest_journey(harness, logs):
     assert avail["data"]["options"][0]["rooms_left"] == 2
 
     text = json.dumps(logs)
-    assert_no_secrets(text, code, qid, "Priya", "static-token-for-unit-tests-0123456789", "integration-bridge-key")
+    assert_no_secrets(text, code, qid, "Priya", STATIC_TOKEN, "integration-bridge-key")
     assert {"tool_call", "ledger_call"} <= {line["event"] for line in logs}
     assert all(line.get("trace_id") for line in logs if line["event"] in ("tool_call", "ledger_call"))
 
@@ -95,7 +95,7 @@ async def test_flag_off_blocks_new_bookings_but_allows_recovery(harness):
     assert recovered["status"] == "confirmed" and recovered["data"]["reference"] == done["data"]["reference"]
     r = await harness.tool("check_room_availability", {"check_in": CI, "check_out": CO, "guests": 2})
     assert r["status"] == "booking_disabled"
-    harness.kv.fail = True  # KV outage → still closed, but reported as temporary (#32), never as booked
+    harness.kv.fail = True  # KV outage → still closed, but reported as temporary, never as booked
     harness.kv.data["config/flags"] = {"booking_enabled": True}            # the stored value can't be read
     outage = await book(harness, qid_new)
     assert outage["status"] == "temporarily_unavailable" and "reference" not in outage["data"]
@@ -168,7 +168,7 @@ async def test_admin_export_hides_secrets(harness, ledger_url):
 
 
 async def test_ready_reports_kv_401_reason_and_binding_presence_without_values(ledger_url, monkeypatch):
-    """Live 2026-12-15: KV REST from the function returned 401 (DEBUGLOG #22). /ready must name the cause
+    """KV REST from the function can return 401 with the injected key. /ready must name the cause
     (http_401) and say whether the [telnyx] binding injected its settings, without exposing any value."""
     from function.staymate.app import App
     from function.staymate.kv import TelnyxKV

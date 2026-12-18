@@ -1,9 +1,10 @@
-"""MCP request authentication (C2).
+"""MCP request authentication.
 
 static   — `Authorization: Bearer <MCP_STATIC_TOKEN>` identifies the integration only.
 per_call — `Authorization: Bearer smt1.…` minted by /dv (delivered by Telnyx after decrypting the
            encrypted dynamic variable). Gives a trusted call reference and, for STIR/SHAKEN-verified
-           callers, a trusted caller hash. Disabled until platform probe P7 passes.
+           callers, a trusted caller hash. Not used by the static deployment; kept for the future
+           per-call mode.
 Caller identity is never taken from tool arguments.
 """
 

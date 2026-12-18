@@ -1,4 +1,4 @@
-"""Phase 6 review corrections: fresh booking flag, bounded write retries and ambiguous outcomes,
+"""Review findings: fresh booking flag, bounded write retries and ambiguous outcomes,
 verification-code key rotation, abuse caps, ledger failure classification, static MCP authentication."""
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from function.staymate.kv import MemoryKV
 from function.staymate.ledger_client import LedgerClient, LedgerUnavailable
 from function.staymate.security import derive_verification_code
 from function.staymate.service import StayMateService
-from tests.conftest import make_settings, phase2, static_headers
+from tests.conftest import STATIC_TOKEN, make_settings, phase2, static_headers
 from tests.unit.test_service import AVAIL, BOOKING, QID, STATIC, FakeLedger, quote_ok
 
 ARGS = phase2({"quote_id": QID, "guest_name": "Ann Lee", "caller_confirmed": True})
@@ -96,7 +96,7 @@ async def test_book_ambiguous_then_replay_confirms_once():
 async def test_book_all_attempts_ambiguous_is_unknown_outcome(logs):
     ledger = SeqLedger({"book": Sequence(AMBIGUOUS, AMBIGUOUS, AMBIGUOUS)})
     r = await svc(ledger).create_booking(ARGS, STATIC)
-    # the booking_unknown speak node says "please don't book again"; the result only bridges to it (#33)
+    # the booking_unknown speak node says "please don't book again"; the result only bridges to it
     assert r["status"] == "unknown_outcome" and not r["ok"] and "still waiting" in r["message"]
     assert "is confirmed" not in r["message"]
     assert "not been confirmed" not in r["message"] and len(ledger.calls) == 3
@@ -316,15 +316,15 @@ async def test_static_bearer_accepted(app_client):
     assert r.status_code == 200 and len(r.json()["result"]["tools"]) == 5
 
 
-@pytest.mark.parametrize("auth", [None, "Bearer wrong-token-of-sufficient-length-000000", "Basic abc",
-                                  "Bearer ", "bearer static-token-for-unit-tests-012345678"])
+@pytest.mark.parametrize("auth", [None, "Bearer wrong-token-length", "Basic abc",
+                                  "Bearer ", "bearer not-our-token-99"])
 async def test_missing_or_invalid_bearer_rejected_without_leaking(app_client, logs, auth):
     headers = {"accept": "application/json, text/event-stream"}
     if auth is not None:
         headers["authorization"] = auth
     r = await app_client.post("/mcp", json=LIST, headers=headers)
     assert r.status_code == 401
-    assert "static-token-for-unit-tests" not in r.text and "static-token-for-unit-tests" not in json.dumps(logs)
+    assert STATIC_TOKEN not in r.text and STATIC_TOKEN not in json.dumps(logs)
 
 
 async def test_per_call_token_rejected_in_static_mode(app_client):
@@ -334,6 +334,6 @@ async def test_per_call_token_rejected_in_static_mode(app_client):
 
 async def test_static_mode_has_no_caller_identity():
     from function.staymate.auth import authenticate
-    ctx, _ = authenticate({"authorization": "Bearer static-token-for-unit-tests-0123456789"}, make_settings())
+    ctx, _ = authenticate({"authorization": f"Bearer {STATIC_TOKEN}"}, make_settings())
     assert ctx is not None and ctx.mode == "static"
     assert ctx.session_ref is None and ctx.caller_ref is None and ctx.caller_hash is None

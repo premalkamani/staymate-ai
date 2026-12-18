@@ -1,5 +1,5 @@
-"""Two-phase confirmation and the dv warm-up against the real ledger bridge/core over localhost HTTP (D-026,
-D-027). [Local-HTTP]/[Sim] — not live platform evidence."""
+"""Two-phase confirmation and the dv warm-up against the real ledger bridge/core over localhost HTTP.
+Local-HTTP/[Sim] evidence — not live platform evidence."""
 
 from __future__ import annotations
 

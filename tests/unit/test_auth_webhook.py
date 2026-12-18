@@ -12,20 +12,20 @@ from function.staymate.flags import FlagReader
 from function.staymate.kv import MemoryKV
 from function.staymate.security import (caller_hash, decrypt_from_telnyx, mint_call_token, verify_call_token)
 from function.staymate.webhook import handle_dynamic_variables
-from tests.conftest import ENC_KEY, assert_no_secrets, make_settings
+from tests.conftest import ENC_KEY, STATIC_TOKEN, assert_no_secrets, make_settings
 
 PHONE = "+919876543210"
 
 
-# ---------------------------------------------------------------- MCP auth (C2)
+# ---------------------------------------------------------------- MCP auth
 
 def test_static_bearer():
     s = make_settings()
-    ctx, reason = authenticate({"authorization": "Bearer static-token-for-unit-tests-0123456789"}, s)
+    ctx, reason = authenticate({"authorization": f"Bearer {STATIC_TOKEN}"}, s)
     assert reason == "ok" and ctx.mode == "static"
     assert ctx.session_ref is None and ctx.caller_ref is None  # integration identity only
     for headers, why in [({}, "missing_bearer"), ({"authorization": "Bearer nope"}, "bad_bearer"),
-                         ({"authorization": "Basic static-token-for-unit-tests-0123456789"}, "missing_bearer")]:
+                         ({"authorization": f"Basic {STATIC_TOKEN}"}, "missing_bearer")]:
         assert authenticate(headers, s) == (None, why)
 
 
@@ -48,9 +48,9 @@ def test_per_call_token_modes():
     assert authenticate({"authorization": f"Bearer {expired}"}, s) == (None, "token_expired")
     forged = mint_call_token(b"other-key", {"cr": "c4", "tid": "t"})
     assert authenticate({"authorization": f"Bearer {forged}"}, s) == (None, "token_bad_signature")
-    assert authenticate({"authorization": "Bearer static-token-for-unit-tests-0123456789"}, s)[0].mode == "static"
+    assert authenticate({"authorization": f"Bearer {STATIC_TOKEN}"}, s)[0].mode == "static"
     only = make_settings(mcp_auth_mode="per_call")
-    assert authenticate({"authorization": "Bearer static-token-for-unit-tests-0123456789"}, only) == (None, "bad_bearer")
+    assert authenticate({"authorization": f"Bearer {STATIC_TOKEN}"}, only) == (None, "bad_bearer")
 
 
 # ---------------------------------------------------------------- dynamic variables webhook

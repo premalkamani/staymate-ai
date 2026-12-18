@@ -1,8 +1,8 @@
-"""Regressions from live phone call 6c7f3389-1e33-43a2-bb16-90dc501f4b60 (2026-12-18, DEBUGLOG #32, #33).
+"""Regressions from live phone call 6c7f3389-1e33-43a2-bb16-90dc501f4b60.
 
-#32: the fresh booking-flag read before phase two hit the 3 s KV total timeout; the API sent replay_only, the
+The fresh booking-flag read before phase two hit the 3 s KV total timeout; the API sent replay_only, the
 ledger answered booking_disabled and the caller heard "I can't take new bookings" after confirming.
-#33: an expression edge on a tool result fires only before the caller's next turn, after the model has already
+An expression edge on a tool result fires only before the caller's next turn, after the model has already
 spoken once in the same node: the caller had to answer a filler question, and "booking disabled" was apologised
 for twice. Guests were assumed to be 1 before the caller said how many.
 """
@@ -39,7 +39,7 @@ class ErrKV(MemoryKV):
         raise KVError("simulated", self.reason)
 
 
-# ------------------------------------------------------------------ #32 flag read: bounded retry, fail closed
+# ------------------------------------------------------------------ flag read: bounded retry, fail closed
 
 async def test_transient_flag_failure_is_retried_once_and_succeeds(logs):
     kv = MemoryKV(FLAGS_ON)
@@ -105,7 +105,7 @@ async def test_dv_reads_the_flag_once_without_retry():
     assert flag.source == "unavailable" and kv.reads == 1
 
 
-# ------------------------------------------------------------------ #32 temporary vs disabled, safe retry
+# ------------------------------------------------------------------ temporary vs disabled, safe retry
 
 def _service(kv: MemoryKV, ledger: Ledger, clock: Clock) -> StayMateService:
     return StayMateService(make_settings(), ledger, FlagReader(kv, attempt_timeout_s=0.1, budget_s=0.6),  # type: ignore[arg-type]
@@ -156,7 +156,7 @@ async def test_phase_two_with_booking_switched_off_is_disabled_not_temporary():
     kv.data["config/flags"] = {"booking_enabled": False}
     r = await svc.create_booking({**BOOK, "confirmation_token": token, "caller_confirmed": True}, STATIC)
     assert r["status"] == "booking_disabled" and ledger.calls[-1][1]["replay_only"] is True
-    assert "front desk number?" in r["message"]                     # one bridge; the speak node apologises (#33)
+    assert "front desk number?" in r["message"]                     # one bridge; the speak node apologises
 
 
 async def test_phase_one_with_unreadable_flag_is_temporary():
@@ -166,7 +166,7 @@ async def test_phase_one_with_unreadable_flag_is_temporary():
     assert r["status"] == "temporarily_unavailable" and r["retryable"] is True and "confirmation_token" not in r["data"]
 
 
-# ------------------------------------------------------------------ #33 one spoken turn per tool result
+# ------------------------------------------------------------------ one spoken turn per tool result
 
 QUOTED = re.compile(r'Say exactly: "([^"]+)"')
 
@@ -225,7 +225,7 @@ def test_model_follows_exact_result_text():
     assert "say exactly that text, word for word" in " ".join(ac.GLOBAL_INSTRUCTIONS.split())
 
 
-# ------------------------------------------------------------------ owner's D-029 verification cases (2026-12-19)
+# ------------------------------------------------------------------ verification cases agreed with the owner
 
 def _say(message: str) -> str:
     (sentence,) = QUOTED.findall(message)
@@ -284,7 +284,7 @@ async def test_case3_lost_response_is_retried_with_the_identical_request():
 
 
 async def test_case4_every_answer_after_the_delayed_transition_ends_in_a_question():
-    """The confirm step's result is spoken in that step before its edge fires on the caller's next turn (#33)."""
+    """The confirm step's result is spoken in that step before its edge fires on the caller's next turn."""
     kv, clock = MemoryKV(FLAGS_ON), Clock()
     svc = _service(kv, Ledger(), clock)
     token = await prepare_booking(svc)

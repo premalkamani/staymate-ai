@@ -2,7 +2,7 @@
 
 Each test plays one phone call (or two) the way the assistant would: /dv first, then MCP tools with the
 per-call bearer from `encrypted_dynamic_variables`. Runs against the real ledger bridge/core on localhost
-(simulated actor runtime). Evidence class: [Local-HTTP]/[Sim] — not platform evidence (SPEC §13).
+(simulated actor runtime). Evidence class: local HTTP and [Sim] — not live platform evidence.
 """
 
 from __future__ import annotations
@@ -141,9 +141,9 @@ async def test_ten_callers_race_for_the_last_suite(harness):
     assert sorted(r["status"] for r in results) == ["confirmed"] + ["sold_out"] * 9
 
 
-# C3/R3 — slow KV: /dv still answers inside the budget with safe defaults; booking stays closed.
+# slow KV: /dv still answers inside the budget with safe defaults; booking stays closed.
 async def test_slow_kv_fails_closed_within_budget(harness, logs):
-    harness.kv.delay_s = 4.5                            # slower than the whole 3500 ms deadline (D-028)
+    harness.kv.delay_s = 4.5                            # slower than the whole 3500 ms deadline
     loop = asyncio.get_running_loop()
     t = loop.time()
     out = await harness.dv({"call_control_id": "v3:slow", "telnyx_end_user_target": CALLER,

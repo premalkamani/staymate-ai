@@ -1,4 +1,4 @@
-"""Booking flag (fail closed, C3) and hotel information (fail open to bundled text)."""
+"""Booking flag (fail closed) and hotel information (fail open to bundled text)."""
 
 from __future__ import annotations
 

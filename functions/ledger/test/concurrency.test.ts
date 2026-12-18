@@ -1,11 +1,11 @@
-/** C4 concurrency tests. All results here are [Sim]: they exercise the real ledger core over
- * dev/sim.ts, which models the documented actor semantics. Platform validation is P3/P4. */
+/** Concurrency tests. All results here are local simulation: they exercise the real ledger core over
+ * dev/sim.ts, which models the documented actor semantics. Platform validation is separate. */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { SimActorHost } from "../dev/sim.ts";
 import { bookOk, bookReq, inventory, PEPPER, quoteId, world } from "./helpers.ts";
 
-describe("C4 concurrency [Sim]", () => {
+describe("concurrency [Sim]", () => {
   it("10 independent requests for the last room: exactly one confirmed", async () => {
     const { api, storage } = world();
     await bookOk(api); // one of the two suites gone

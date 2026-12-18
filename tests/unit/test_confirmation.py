@@ -1,4 +1,4 @@
-"""Two-phase confirmation for create_booking and cancel_booking (D-026, DEBUGLOG #26).
+"""Two-phase confirmation for create_booking and cancel_booking.
 
 Phase one (no confirmation_token) writes nothing: it reads the quote / booking back and issues a signed token
 bound to the operation, its exact parameters and the session. Phase two needs that token (old enough, not
@@ -120,7 +120,7 @@ async def test_booking_phase_one_reads_back_and_writes_nothing(logs):
     assert d["readback"].startswith("a Deluxe Room for 2 guests, ") and "8,000 rupees" in d["readback"]
     assert d["readback"].endswith("payable at the hotel, in the name of Priya Sharma, spelled P, R, I, Y, A; "
                                   "S, H, A, R, M, A.")
-    # #33: the model speaks right after this result, so the result carries the exact read-back and question
+    # the model speaks right after this result, so the result carries the exact read-back and question
     assert f'Say exactly: "Here are the booking details: {d["readback"]} Would you like me to confirm this booking?"' \
         in r["message"]
     assert d["quote_id"] == QID and d["guest_name"] == "Priya Sharma" and d["token_valid_seconds"] == 180
@@ -131,7 +131,7 @@ async def test_booking_phase_one_reads_back_and_writes_nothing(logs):
 
 
 async def test_caller_confirmed_without_a_token_is_still_only_phase_one():
-    """The live bypass (DEBUGLOG #26): the model called create_booking with caller_confirmed true right after a
+    """The live bypass: the model called create_booking with caller_confirmed true right after a
     spelling yes. Without a phase-one token that can only ever produce the read-back."""
     ledger = Ledger()
     svc, _, _ = make(ledger)
@@ -187,7 +187,7 @@ async def test_premature_phase_two_is_rejected_too_soon(logs):
     token = await prepare_booking(svc)
     clock.advance(1)                                   # less than confirm_min_age_s (6 s): no full read-back yet
     r = await svc.create_booking({**BOOK, "confirmation_token": token, "caller_confirmed": True}, STATIC)
-    # D-028: stays in the confirmation step ("read it back again"), never a booking, never a restart
+    # stays in the confirmation step ("read it back again"), never a booking, never a restart
     assert r["status"] == "needs_confirmation" and r["data"]["reason"] == "too_soon"
     assert "Read the full booking details back again" in r["message"] and "readback" not in r["data"]
     assert "book" not in ledger.names()
@@ -196,7 +196,7 @@ async def test_premature_phase_two_is_rejected_too_soon(logs):
 
 
 async def test_token_without_caller_confirmed_is_a_decline_that_revokes_it(logs):
-    """D-028: caller_confirmed false with the token = the caller said no. The token is revoked at the ledger
+    """caller_confirmed false with the token = the caller said no. The token is revoked at the ledger
     (watermark = its signed issue time), the confirmation variables are cleared, nothing is booked, and no
     minimum age applies."""
     ledger = Ledger()
@@ -587,7 +587,7 @@ async def test_availability_reads_flag_and_quotes_in_parallel():
     took = loop.time() - t0
     assert r["status"] == "available"
     assert took < 0.5, f"flag and quote ran one after the other ({took:.2f} s)"     # sequential would be ≥ 0.6
-    assert ledger.calls[0][2] == 8.0                                                 # C2: quote timeout
+    assert ledger.calls[0][2] == 8.0                                                 # quote timeout
 
 
 async def test_unreadable_flag_fails_closed_even_with_a_good_quote():
@@ -596,7 +596,7 @@ async def test_unreadable_flag_fails_closed_even_with_a_good_quote():
     kv.fail = True
     svc = StayMateService(make_settings(), ledger, FlagReader(kv), HotelInfoReader(kv))  # type: ignore[arg-type]
     r = await svc.check_room_availability({"check_in": iso_in(7), "check_out": iso_in(9), "guests": 2}, STATIC)
-    # #32: an unreadable flag is a temporary fault, not "booking is off": no sticky edge, retry offered
+    # an unreadable flag is a temporary fault, not "booking is off": no sticky edge, retry offered
     assert r["status"] == "temporarily_unavailable" and r["data"]["flag_source"] == "unavailable"
     assert r["retryable"] is True and "can't take new bookings" not in r["message"]
 
@@ -616,12 +616,12 @@ async def test_invalid_stay_never_reaches_flag_or_ledger():
     assert r["status"] == "invalid_request" and ledger.calls == []
 
 
-# ================================================================= timeout budget (C2)
+# ================================================================= timeout budget
 
 def test_every_tool_worst_case_fits_the_mcp_tool_timeout():
     s = make_settings()
     kv = s.kv_timeout_s                                 # one KV call (hotel info)
-    flag = s.flag_budget_s + 0.1                        # flag read with one retry and its backoff (#32)
+    flag = s.flag_budget_s + 0.1                        # flag read with one retry and its backoff
     worst = {
         "check_room_availability": max(flag, s.quote_timeout_s),                # parallel (D1)
         "create_booking phase one": max(flag, s.ledger_timeout_s),              # flag ∥ preview

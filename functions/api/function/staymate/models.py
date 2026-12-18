@@ -35,7 +35,7 @@ class CreateBookingInput(_Strict):
     guest_name: str = Field(min_length=2, max_length=60)
     caller_confirmed: bool = False
     confirmation_token: Optional[str] = Field(default=None, max_length=64)   # absent → phase one (read-back)
-    # With a confirmation_token and caller_confirmed false: the caller declined (D-028). wants_changes true →
+    # With a confirmation_token and caller_confirmed false: the caller declined. wants_changes true →
     # change_requested (collect new details) instead of declined.
     wants_changes: bool = False
 
@@ -103,7 +103,7 @@ def envelope(status: str, message: str, data: dict[str, Any] | None = None, *,
     }
 
 
-# Every status each tool can return (SPEC §6). The workflow's expression edges may only compare these.
+# Every status each tool can return. The workflow's expression edges may only compare these.
 TOOL_STATUSES: dict[str, frozenset[str]] = {
     "check_room_availability": frozenset({"available", "unavailable", "invalid_request", "booking_disabled",
                                           "temporarily_unavailable", "error"}),

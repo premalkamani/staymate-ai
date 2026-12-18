@@ -28,7 +28,7 @@ export interface Quote {
   booking_ref?: string;
   payload_fp?: string;
   consumed_at?: number;
-  /** D-028: confirmation tokens issued at or before this time (ms) were declined and are revoked. */
+  /** Confirmation tokens issued at or before this time (ms) were declined and are revoked. */
   declined_upto?: number;
 }
 
@@ -49,7 +49,7 @@ export interface Booking {
   failed_attempts: number;
   locked_until: number;
   session_ref: string | null;
-  /** D-028: cancellation tokens issued at or before this time (ms) were declined and are revoked. */
+  /** Cancellation tokens issued at or before this time (ms) were declined and are revoked. */
   cancel_declined_upto?: number;
 }
 

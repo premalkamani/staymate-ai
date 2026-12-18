@@ -7,7 +7,7 @@
  *  - `SimActorHost` serializes method calls per actor (one call at a time), and can be
  *    switched off to show what goes wrong without serialization (negative control);
  *  - "recycle" = a new host and new core over the same storage (in-memory state discarded).
- * Results from this module are labeled [Sim] in reports; platform behavior is validated separately.
+ * Results from this module are local-simulation evidence only; platform behavior is validated separately.
  */
 import { LedgerCore } from "../src/core.ts";
 import type { CoreDeps } from "../src/core.ts";

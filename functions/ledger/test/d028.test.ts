@@ -1,4 +1,4 @@
-/** D-028: numeric credentials, decline revocation watermark, hotel-wide failed-verification cap. */
+/** Numeric credentials, decline revocation watermark, hotel-wide failed-verification cap. */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { uniqueReference } from "../src/core.ts";
@@ -28,7 +28,7 @@ describe("numeric credentials", () => {
   it("keeps legacy SM references with six-digit codes working", async () => {
     const { api, storage } = world();
     const { ref } = await book4(api, { verification_code: "123456" });
-    // Rewrite the stored booking under a legacy reference, as bookings made before D-028 are stored.
+    // Rewrite the stored booking under a legacy reference, as bookings made before the numeric format are stored.
     const b = storage.data.get(`bk/${ref}`) as Record<string, unknown>;
     storage.data.delete(`bk/${ref}`);
     storage.data.set("bk/SMK7P3AX", { ...b, reference: "SMK7P3AX" });

@@ -74,17 +74,17 @@ def new_trace_id() -> str:
     return "t-" + secrets.token_hex(8)
 
 
-VERIFICATION_CODE_DIGITS = 4     # D-028: demo usability; legacy bookings keep their six-digit codes
+VERIFICATION_CODE_DIGITS = 4     # demo usability; legacy bookings keep their six-digit codes
 
 
 def derive_verification_code(key: bytes, quote_id: str) -> str:
-    """Four-digit code bound to a quote (D-028). Deterministic so a lost response can be recovered by retrying
+    """Four-digit code bound to a quote. Deterministic so a lost response can be recovered by retrying
     with the same quote, without the ledger storing the plaintext (it keeps only a peppered HMAC)."""
     digest = hmac_sha256(key, b"vc1|" + quote_id.encode())
     return f"{int.from_bytes(digest[:8], 'big') % 10 ** VERIFICATION_CODE_DIGITS:0{VERIFICATION_CODE_DIGITS}d}"
 
 
-# ---------------------------------------------------------------- two-phase confirmation tokens (D-026)
+# ---------------------------------------------------------------- two-phase confirmation tokens
 
 CONFIRM_PREFIX = "c1"
 
@@ -128,7 +128,7 @@ def verify_confirmation(keys: list[bytes], token: str, op: str, params: dict[str
     """Raises ConfirmationError unless `token` was minted by phase one for exactly this operation, these
     parameters and this session, at least `min_age_s` and at most `ttl_s` ago. `keys`: current key first,
     then the previous one during a code-key rotation. Returns the token's signed issue time (ms), which the
-    ledger compares with its decline watermark (D-028). A decline passes min_age_s=0."""
+    ledger compares with its decline watermark. A decline passes min_age_s=0."""
     parts = token.strip().split(".") if isinstance(token, str) else []
     if len(parts) != 3 or parts[0] != CONFIRM_PREFIX or not re.fullmatch(r"[0-9a-f]{1,13}", parts[1]):
         raise ConfirmationError("malformed")

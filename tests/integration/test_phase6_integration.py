@@ -1,5 +1,5 @@
-"""Phase 6 corrections against the real ledger bridge/core (local dev server, simulated actor runtime).
-[Local-HTTP]/[Sim] — not platform evidence."""
+"""Against the real ledger bridge/core (local dev server, simulated actor runtime): fresh booking flag,
+bounded write retries and ambiguous outcomes, key rotation, abuse caps. Local-HTTP/[Sim] — not platform evidence."""
 
 from __future__ import annotations
 

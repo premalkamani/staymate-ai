@@ -7,7 +7,7 @@
 Order (each later step needs a value resolved by an earlier one):
   0 preflight   CLI present + authenticated, every input validated, actor-type / function-name collisions
   1 kv          reuse or create KV namespace `staymate-cc-kv`, wait until provisioned → KV_NAMESPACE_ID
-  2 secrets     ledger secrets (STAYMATE_CC_ prefix, P11)
+  2 secrets     ledger secrets (STAYMATE_CC_ prefix)
   3 ledger      create the function once (`new-func`, gives func_id) → ship functions/ledger → URL → /health
   4 secrets     api secrets, including the resolved LEDGER_URL and KV_NAMESPACE_ID
   5 api         create the function once → ship functions/api → resolve its URL → /health, then /ready green
@@ -55,14 +55,14 @@ STEPS = ["preflight", "kv", "ledger_secrets", "ledger", "api_secrets", "api", "s
 LEDGER_SECRETS = ["LEDGER_HMAC_KEY", "LEDGER_ADMIN_KEY", "VERIFICATION_PEPPER"]
 API_SECRETS = ["LEDGER_HMAC_KEY", "CODE_DERIVATION_KEY", "CALLER_HASH_KEY", "MCP_STATIC_TOKEN", "MCP_AUTH_MODE",
                "DV_SIGNATURE_MODE", "TELNYX_PUBLIC_KEY", "FRONT_DESK_NUMBER", "DV_DEADLINE_MS"]
-# Optional tuning (D-028): uploaded only when set; the API defaults are 6 s minimum age, 180 s token lifetime.
+# Optional tuning: uploaded only when set; the API defaults are 6 s minimum age, 180 s token lifetime.
 OPTIONAL_API_SECRETS = ["CODE_DERIVATION_KEY_PREVIOUS", "MCP_TOKEN_KEY", "MCP_ENC_KEY", "CONFIRM_MIN_AGE_S",
                         "CONFIRM_BOOK_TTL_S", "CONFIRM_CANCEL_TTL_S"]
 RESOLVED_API_SECRETS = ["LEDGER_URL", "KV_NAMESPACE_ID"]
 HIGH_ENTROPY = {"LEDGER_HMAC_KEY", "LEDGER_ADMIN_KEY", "VERIFICATION_PEPPER", "CODE_DERIVATION_KEY",
                 "CODE_DERIVATION_KEY_PREVIOUS", "CALLER_HASH_KEY", "MCP_STATIC_TOKEN", "MCP_TOKEN_KEY"}
 # The webhook's whole-request deadline must leave network margin inside the assistant's
-# dynamic_variables_webhook_timeout_ms (scripts/assistant_config.py; DEBUGLOG #24).
+# dynamic_variables_webhook_timeout_ms (scripts/assistant_config.py).
 DV_WEBHOOK_TIMEOUT_MS = 4000
 DV_DEADLINE_MIN_MS = 500
 DV_DEADLINE_MARGIN_MS = 300
@@ -149,7 +149,8 @@ def validate(env: Mapping[str, str]) -> list[str]:
         problems.append(f"{P}DV_SIGNATURE_MODE: must be enforce or off")
     if sig == "off":
         problems.append(f"{P}DV_SIGNATURE_MODE=off: webhook signatures would not be verified (allowed only "
-                        "until probe P5 confirms the header names; pass --allow-unsigned-dv to accept)")
+                        "temporarily, until the signature header names are confirmed live; pass "
+                        "--allow-unsigned-dv to accept)")
     for name in sorted(HIGH_ENTROPY):
         v = env.get(P + name, "")
         if v and not PLACEHOLDER.search(v) and len(v) < 32:
@@ -280,7 +281,8 @@ def step_preflight(p: Plan) -> None:
         if re.search(rf"\b{ACTOR_TYPE}\b", actors) and not p.state.get("ledger_shipped"):
             raise DeployError(f"an actor type named {ACTOR_TYPE} already exists in this account and was not "
                               "created by this deployment (actor types are account-scoped). Stop: deploying "
-                              "would attach to or replace another project's ledger. Resolve P11 first.")
+                              "would attach to or replace another project's ledger. Give this project its own "
+                              "actor type, or deploy in a separate organization.")
         funcs = p.cli("list", "--page-size", "100", check=False)
         for name in (LEDGER_FUNC, API_FUNC):
             if re.search(rf"\b{name}\b", funcs) and f"{name}_shipped" not in p.state:
@@ -434,7 +436,7 @@ def main(argv: list[str] | None = None, env: Mapping[str, str] | None = None, ru
          out: Callable[[str], None] = print) -> int:
     import os
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--live", action="store_true", help="execute (owner approval required, D-009)")
+    ap.add_argument("--live", action="store_true", help="execute (owner approval required)")
     ap.add_argument("--from-step", choices=STEPS, help="run this step and every later step (ending with seed: booking disabled) even if recorded as done; skips preflight")
     ap.add_argument("--allow-unsigned-dv", action="store_true", help="accept DV_SIGNATURE_MODE=off")
     a = ap.parse_args(argv)

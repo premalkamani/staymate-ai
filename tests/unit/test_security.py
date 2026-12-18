@@ -33,7 +33,7 @@ def test_call_ref_is_kv_safe():
 def test_verification_code_derivation():
     c1 = s.derive_verification_code(KEY, "q_" + "A" * 22)
     assert c1 == s.derive_verification_code(KEY, "q_" + "A" * 22)
-    assert len(c1) == 4 and c1.isdigit()                 # D-028: four digits, a string (leading zeros kept)
+    assert len(c1) == 4 and c1.isdigit()                 # four digits, a string (leading zeros kept)
     codes = {s.derive_verification_code(KEY, f"q_{i:022d}") for i in range(3000)}
     assert all(len(c) == 4 for c in codes) and any(c.startswith("0") for c in codes)
     assert c1 != s.derive_verification_code(KEY, "q_" + "B" * 22)
@@ -119,7 +119,7 @@ def test_settings_from_env_and_missing():
 
 
 def test_settings_ignore_unprefixed_names_from_other_projects():
-    """P11: org-scoped secrets of another build (generic names) must never be picked up."""
+    """Org-scoped secrets of another build (generic names) must never be picked up."""
     st = Settings.from_env({"MCP_STATIC_TOKEN": "x" * 40, "LEDGER_HMAC_KEY": "other", "LEDGER_URL": "https://other",
                             "TELNYX_API_KEY": "binding-key"})
     assert st.mcp_static_token == "" and st.ledger_hmac_key == b"" and st.ledger_url == ""
@@ -142,8 +142,8 @@ def test_short_static_token_is_reported():
      "https://kv.example.test/kvs"),                                                         # explicit override wins
 ])
 def test_kv_base_url_uses_binding_proxy(env, expected):
-    """Live 2026-12-15: the injected key gets 401 at api.telnyx.com; the binding's TELNYX_API_BASE_URL
-    (localhost proxy) must be used for KV REST (DEBUGLOG #22)."""
+    """Inside the function the injected key gets 401 at api.telnyx.com; the binding's TELNYX_API_BASE_URL
+    (localhost proxy) must be used for KV REST."""
     assert Settings.from_env(env).kv_base_url == expected
 
 
@@ -169,10 +169,11 @@ def test_kv_requests_go_to_binding_proxy_with_injected_key():
 
 
 def test_kv_timeout_covers_measured_binding_proxy_latency():
-    """Live 2026-12-15: KV via the binding proxy took 953–1145 ms; 1.5 s timed out once (DEBUGLOG #24)."""
+    """KV via the binding proxy was measured at ~1 s per call, and 1.5 s timed out once; the default must
+    cover that."""
     st = Settings.from_env({})
     assert st.kv_timeout_s >= 3.0
-    # D-028: the whole-webhook deadline (3500 ms) stays inside the assistant's 4000 ms webhook timeout with margin.
+    # The whole-webhook deadline (3500 ms) stays inside the assistant's 4000 ms webhook timeout with margin.
     assert st.dv_deadline_ms == 3500
     assert st.dv_deadline_ms <= 4000 - 300
     assert Settings.from_env({"STAYMATE_CC_DV_DEADLINE_MS": "1800"}).dv_deadline_ms == 1800

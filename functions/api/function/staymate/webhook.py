@@ -1,18 +1,18 @@
-"""Dynamic-variables webhook (SPEC §8).
+"""Dynamic-variables webhook.
 
 Fast, read-mostly and fail-safe: one internal deadline (`dv_deadline_ms`, measured from the start of the request,
 so signature checking and parsing count against it) bounds the whole operation — KV reads and writes together, not
 each request separately. Any failure or a missed deadline falls back to the defaults the assistant has configured
 (booking disabled, new caller). The deadline must stay below the assistant's `dynamic_variables_webhook_timeout_ms`
-(3000 ms; KV via the binding proxy is ~1 s per call, docs/DEBUGLOG.md #24).
-Personalization is generic — no names or reservation details are ever returned (D-016).
+(4000 ms; KV via the binding proxy is ~1 s per call).
+Personalization is generic — no names or reservation details are ever returned.
 
-Ledger warm-up (D-027): an optional `warm` callable (a signed ledger ping) runs concurrently with the KV work, only
+Ledger warm-up: an optional `warm` callable (a signed ledger ping) runs concurrently with the KV work, only
 for authenticated, well-formed requests. It never extends the response: when the KV work ends (or the deadline
 passes) an unfinished ping is cancelled before the response is built. Telnyx does not document any background
 execution after an HTTP response ("containers are reclaimed without notice"), so nothing is left running after
 it. The benefit relies on observed ledger behaviour only: a ledger request whose client went away still finished
-its cold start on the ledger side (DEBUGLOG #27). Whether that holds is to be verified live (VALIDATION P20).
+its cold start on the ledger side. Whether that holds for every redeploy is unverified.
 """
 
 from __future__ import annotations

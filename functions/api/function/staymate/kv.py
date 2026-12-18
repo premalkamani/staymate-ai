@@ -1,9 +1,9 @@
-"""Telnyx KV over REST (the `env` binding is TypeScript-only; docs/VALIDATION.md V5).
+"""Telnyx KV over REST (the `env` binding is TypeScript-only).
 
 Endpoints: GET/PUT/DELETE {base}/{namespace_id}/keys/{key}, optional `?ttl_secs=` on PUT,
 `Authorization: Bearer $TELNYX_API_KEY`. Values are stored as raw bytes; we store JSON.
-Key encoding: keys contain `/` (D-004); they are percent-encoded as one path segment.
-Whether the API expects `/` encoded or literal is pending platform validation (SPEC §13 P2).
+Keys contain `/`; they are percent-encoded as one path segment (the API's behaviour with a
+literal `/` is not documented, so the form that is known to work live is used).
 """
 
 from __future__ import annotations

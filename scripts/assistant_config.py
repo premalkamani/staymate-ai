@@ -4,10 +4,10 @@
 the default voice profile below). scripts/apply_assistant.py renders the same structures with the operator's
 environment (profile overrides + `${NAME}` placeholders → `STAYMATE_CC_NAME`) and sends them to the API.
 
-Every field name below was checked against the official API reference / docs on 2026-12-11 (docs/VALIDATION.md
-V11). Fields marked [summary] were seen only in a summarized part of the long create-assistant schema and are
-confirmed by probe P6 on the first real create. Live behaviour of tool-result variables (P8), edge timing (P9),
-transfer/hangup nodes (P10) and greeting vs. the start speak node (P12) is pending.
+Field names were checked against the official API reference and docs. Fields marked [summary] were seen only
+in a summarized part of the long create-assistant schema and were confirmed by the first live create. The
+behaviour of tool-result variables, edge timing, transfer/hangup nodes and greeting vs. the start speak node is
+covered by the live-call findings described in docs/ARCHITECTURE.md.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ ENV_PREFIX = "STAYMATE_CC_"
 
 HOTEL = "StayMate Grand Hotel"
 ASSISTANT_NAME = "StayMate Receptionist"
-# Telnyx default is 1500 ms (allowed 1–10000). KV via the [telnyx] binding proxy takes ~1 s per call (DEBUGLOG #24),
+# Telnyx default is 1500 ms (allowed 1–10000). KV via the [telnyx] binding proxy takes ~1 s per call,
 # so the webhook gets 4000 ms (live /dv took ~2.3 s: one KV read + one KV write) and the API's whole-request
 # deadline STAYMATE_CC_DV_DEADLINE_MS (3500) stays inside it.
 DV_WEBHOOK_TIMEOUT_MS = 4000
@@ -31,18 +31,18 @@ TOOLS = ["check_room_availability", "create_booking", "get_booking_details", "ca
 
 # Voice profile. Defaults are the recommended initial selection (docs/ARCHITECTURE.md "Voice pipeline");
 # each can be overridden at apply time with STAYMATE_CC_<KEY> without editing code.
-#  - LLM zai-org/GLM-5.3-Flash (primary since 2026-12-17, owner decision; live since then) with zai-org/GLM-5.2 as
-#    fallback: both Telnyx-hosted (no external key, no extra network hop). Flash "responds sooner"; GLM-5.2 is
-#    documented as better at tool calls. The workflow does not rely on model judgement for any write: phase one
-#    → read-back, phase two → announcement and declines are routed by expression edges on tool results (D-028).
+#  - LLM zai-org/GLM-5.3-Flash (primary) with zai-org/GLM-5.2 as fallback: both Telnyx-hosted (no external key,
+#    no extra network hop). Flash "responds sooner"; GLM-5.2 is documented as better at tool calls. The workflow
+#    does not rely on model judgement for any write: phase one → read-back, phase two → announcement and
+#    declines are routed by expression edges on tool results.
 #  - STT deepgram/flux: platform default, built-in end-of-turn detection (no separate VAD/endpointing plan to
 #    tune) and documented English support. Indian English (en-IN) is NOT documented for any engine, so the
 #    language is "en"; if live tests show poor accent accuracy, try deepgram/nova-3 (lowest latency) or
 #    azure/fast with an explicit locale — both documented engines.
-#  - TTS "Janvi - Steady Agent" (Telnyx Ultra, en-IN, female, not deprecated), from GET /v2/text-to-speech/voices
-#    on 2026-12-15: "calm and neutral female voice with a slow, steady delivery, ideal for customer support".
-#    Ultra voices are addressed by UUID; the docs' example "Telnyx.Ultra.Callie" was rejected by the API
-#    ("Voice not found", P6). Alternatives (en-IN female): Priya - Trusted Operator
+#  - TTS "Janvi - Steady Agent" (Telnyx Ultra, en-IN, female, not deprecated), from GET /v2/text-to-speech/voices:
+#    "calm and neutral female voice with a slow, steady delivery, ideal for customer support". Ultra voices are
+#    addressed by UUID; the docs' example "Telnyx.Ultra.Callie" was rejected by the live create API
+#    ("Voice not found"). Alternatives (en-IN female): Priya - Trusted Operator
 #    (Telnyx.Ultra.f6141af3-5f94-418c-80ed-a45d450e7e2e), Simi - Support Specialist
 #    (Telnyx.Ultra.3b554273-4299-48b9-9aaf-eefd438e3941). Override with STAYMATE_CC_TTS_VOICE.
 PROFILE: dict[str, Any] = {
@@ -79,7 +79,7 @@ def profile(env: Mapping[str, str] | None = None) -> dict[str, Any]:
 
 
 # Variables compared by expression edges or spoken by speak nodes, with assistant-level defaults.
-# Defaults equal the safe values the webhook returns on failure (C3: booking closed).
+# Defaults equal the safe values the webhook returns on failure (fail closed: booking closed).
 DEFAULT_VARIABLES: dict[str, str] = {
     "hotel_name": HOTEL,
     "booking_enabled": "false",
@@ -96,7 +96,7 @@ DEFAULT_VARIABLES: dict[str, str] = {
     "lookup_status": "none",
     "cancel_status": "none",
     "cancelled_reference_spoken": "none",
-    # Two-phase confirmation (D-026): set by the first create_booking/cancel_booking call (needs_confirmation)
+    # Two-phase confirmation: set by the first create_booking/cancel_booking call (needs_confirmation)
     "booking_readback": "none",
     "booking_confirmation_token": "none",
     "booking_quote": "none",
@@ -117,7 +117,7 @@ STORE_FIELDS: list[dict[str, str]] = [
     {"tool_name": "get_booking_details", "name": "cancel_status", "value_path": "data.reset_status"},
     {"tool_name": "cancel_booking", "name": "cancel_status", "value_path": "status"},
     {"tool_name": "cancel_booking", "name": "cancelled_reference_spoken", "value_path": "data.reference_spoken"},
-    # Phase one (needs_confirmation) of the two-phase write tools (D-026). Absent paths leave a variable unchanged.
+    # Phase one (needs_confirmation) of the two-phase write tools. Absent paths leave a variable unchanged.
     {"tool_name": "create_booking", "name": "booking_readback", "value_path": "data.readback"},
     {"tool_name": "create_booking", "name": "booking_confirmation_token", "value_path": "data.confirmation_token"},
     {"tool_name": "create_booking", "name": "booking_quote", "value_path": "data.quote_id"},
@@ -402,7 +402,7 @@ ROUTING_INSTRUCTIONS = {
 }
 ROUTING_NODES = tuple(ROUTING_INSTRUCTIONS)
 # Production only (the standalone test assistant has no booking variables): repeat credentials on request instead of
-# the booking_confirmed node repeating them unasked (D-028).
+# the booking_confirmed node repeating them unasked.
 REPEAT_CREDENTIALS = """
 - If the caller asks you to repeat the booking reference or verification code of the booking just made, repeat
   them slowly: reference {{booking_reference_spoken}}, code {{verification_code_spoken}}. Never say a value that
@@ -412,8 +412,8 @@ REPEAT_CREDENTIALS = """
 def routing(node_id: str, node_tools: bool = False) -> dict[str, Any]:
     """Routing-only prompt node: replaces the global instructions (keeping style, privacy and safety rules) so the
     model selects a transition instead of serving the request itself. `node_tools` adds the EXPERIMENTAL
-    `tools_mode: "replace"` + empty `shared_tool_ids` (schema fields; their effect on MCP tools is unverified,
-    probe P16): off by default."""
+    `tools_mode: "replace"` + empty `shared_tool_ids` (schema fields whose effect on MCP tools is unverified):
+    off by default."""
     node: dict[str, Any] = {"id": node_id, "type": "prompt", "instructions_mode": "replace",
                             "instructions": ROUTING_INSTRUCTIONS[node_id].strip()}
     if node_tools:
@@ -556,14 +556,14 @@ not covered by one of its topics, say you don't have that detail and offer to co
     pairs += [
         ("booking_collect", "booking_unavailable", ne("booking_enabled", "true")),
         ("booking_collect", "booking_unavailable", eq("availability_status", "booking_disabled")),
-        # Phase one → read-back by EXPRESSION only (D-028). An LLM edge let the model enter the read-back without
-        # a successful phase one ("Let me read that back: none", live 2026-12-17). booking_status can equal
+        # Phase one → read-back by EXPRESSION only. An LLM edge let the model enter the read-back without a
+        # successful phase one ("Let me read that back: none", seen on a live call). booking_status can equal
         # needs_confirmation only right after phase one: availability resets it, and booking_confirm can only be
         # left through a tool result (declined / change_requested / confirmed / …) or the goodbye edge, so no
         # stale needs_confirmation reaches booking_collect again (STATUS_EDGE_RESETS).
-        # Live 2026-12-18 (DEBUGLOG #33): this edge fires only before the caller's NEXT turn, after the model has
-        # already spoken once on the tool result. So the model says the server's read-back and question there
-        # (exact text in the result) and the caller's answer goes straight to booking_confirm.
+        # On live calls this edge fires only before the caller's NEXT turn, after the model has already spoken
+        # once on the tool result. So the model says the server's read-back and question there (exact text in the
+        # result) and the caller's answer goes straight to booking_confirm.
         ("booking_collect", "booking_confirm", eq("booking_status", "needs_confirmation")),
         ("booking_collect", "anything_else", llm("The caller no longer wants to book.")),
         ("booking_collect", "handoff", llm(PERSON_TEXT)),
@@ -580,7 +580,7 @@ not covered by one of its topics, say you don't have that detail and offer to co
         ("booking_confirm", "booking_unavailable", eq("booking_status", "booking_disabled")),
         ("booking_confirm", "system_trouble", eq("booking_status", "error")),
         ("booking_confirm", "booking_collect", eq("booking_status", "confirmation_invalid")),
-        # D-028: the caller's no / change goes through create_booking(caller_confirmed false), which revokes the
+        # The caller's no / change goes through create_booking(caller_confirmed false), which revokes the
         # token and clears the confirmation variables; routing follows the result, never the model.
         ("booking_confirm", "anything_else", eq("booking_status", "declined")),
         ("booking_confirm", "booking_collect", eq("booking_status", "change_requested")),
@@ -602,7 +602,7 @@ not covered by one of its topics, say you don't have that detail and offer to co
         ("manage_options", "goodbye", llm(END_TEXT)),
         ("cancel_policy", "cancel_prepare", DEFAULT),
         # cancel_status is reset by the lookup that always precedes this, so these expression edges are fresh.
-        ("cancel_prepare", "cancel_confirm", eq("cancel_status", "needs_confirmation")),   # as booking (#33)
+        ("cancel_prepare", "cancel_confirm", eq("cancel_status", "needs_confirmation")),   # the model announced it in place
         ("cancel_prepare", "cancel_done", eq("cancel_status", "cancelled")),          # already cancelled
         ("cancel_prepare", "handoff", eq("cancel_status", "locked")),
         ("cancel_prepare", "system_trouble", eq("cancel_status", "error")),
@@ -610,13 +610,13 @@ not covered by one of its topics, say you don't have that detail and offer to co
                                                 "found.")),
         ("cancel_prepare", "goodbye", llm(END_CONFIRM_TEXT["cancel"])),
         ("cancel_readback", "cancel_confirm", DEFAULT),
-        ("cancel_confirm", "anything_else", eq("cancel_status", "cancelled")),   # the model said it (#33)
+        ("cancel_confirm", "anything_else", eq("cancel_status", "cancelled")),   # the model announced it in place
         ("cancel_confirm", "cancel_unknown", eq("cancel_status", "unknown_outcome")),
         ("cancel_confirm", "handoff", eq("cancel_status", "not_cancellable")),
         ("cancel_confirm", "handoff", eq("cancel_status", "locked")),
         ("cancel_confirm", "system_trouble", eq("cancel_status", "error")),
         ("cancel_confirm", "cancel_prepare", eq("cancel_status", "confirmation_invalid")),
-        ("cancel_confirm", "anything_else", eq("cancel_status", "declined")),       # D-028: via the tool
+        ("cancel_confirm", "anything_else", eq("cancel_status", "declined")),       # via the tool, never the model
         ("cancel_confirm", "cancel_readback", llm(REPEAT_TEXT["cancel"])),
         ("cancel_confirm", "goodbye", llm(END_CONFIRM_TEXT["cancel"])),
         ("cancel_done", "anything_else", DEFAULT),
@@ -651,8 +651,9 @@ def assistant(prof: Mapping[str, Any] | None = None, transfer: bool = True, node
         "model": p["ASSISTANT_MODEL"],
         "fallback_config": {"model": p["FALLBACK_MODEL"]},
         "instructions": GLOBAL_INSTRUCTIONS if transfer else NO_TRANSFER_INSTRUCTIONS,
-        # No `greeting`: the workflow's start speak node delivers the opening and the AI disclosure.
-        # How `greeting` interacts with a speak start node is undocumented → probe P12 on the first call.
+        # No `greeting`: the workflow's start speak node delivers the opening and the AI disclosure; live calls
+        # showed exactly one opening this way, and how `greeting` interacts with a speak start node is
+        # undocumented.
         "voice_settings": {"voice": p["TTS_VOICE"], "voice_speed": p["VOICE_SPEED"]},
         "transcription": {"model": p["STT_MODEL"], "language": p["STT_LANGUAGE"], "settings": dict(STT_SETTINGS)},
         "telephony_settings": {
@@ -663,7 +664,7 @@ def assistant(prof: Mapping[str, Any] | None = None, transfer: bool = True, node
         # Barge-in on; the opening (AI disclosure) cannot be talked over. Flux does its own end-of-turn
         # detection, so no start_speaking_plan (documented as irrelevant with turn-taking models).
         "interruption_settings": {"enable": True, "disable_greeting_interruption": True},
-        "enabled_features": ["telephony"],     # schema enum is lowercase: telephony | messaging (P6)
+        "enabled_features": ["telephony"],     # schema enum is lowercase: telephony | messaging
         "dynamic_variables_webhook_url": "${API_URL}/dv",
         "dynamic_variables_webhook_timeout_ms": DV_WEBHOOK_TIMEOUT_MS,
         "dynamic_variables": DEFAULT_VARIABLES,

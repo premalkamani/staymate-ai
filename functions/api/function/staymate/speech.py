@@ -1,8 +1,8 @@
 """Formatting identifiers so they survive text-to-speech and speech recognition.
 
-Booking references are six decimal digits (D-028, e.g. "583729"); bookings made before D-028 keep their legacy
-"SM" + 6 letters/digits references. Verification codes are four digits (legacy bookings: six). Both are strings,
-so leading zeros are kept.
+Booking references are six decimal digits (e.g. "583729"); bookings made before this format exist keep
+their legacy "SM" + 6 letters/digits references. Verification codes are four digits (legacy bookings: six).
+Both are strings, so leading zeros are kept.
 """
 
 from __future__ import annotations

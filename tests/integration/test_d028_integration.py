@@ -1,4 +1,4 @@
-"""D-028 against the real ledger bridge/core over localhost HTTP: numeric credentials, decline revocation,
+"""Against the real ledger bridge/core over localhost HTTP: numeric credentials, decline revocation,
 change requests, conversation-id log correlation. [Local-HTTP]/[Sim] — not live platform evidence."""
 
 from __future__ import annotations

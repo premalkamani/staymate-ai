@@ -91,7 +91,7 @@ def test_invalid_configuration_stops_before_any_action(change, expected):
 
 
 def test_api_secrets_step_uploads_the_webhook_deadline():
-    """Option A (DEBUGLOG #24): the deadline is a per-deployment setting the API reads as STAYMATE_CC_DV_DEADLINE_MS."""
+    """The deadline is a per-deployment setting the API reads as STAYMATE_CC_DV_DEADLINE_MS."""
     _, text = run_deploy([], good_env())
     api_part = text[text.index("== api_secrets"):text.index("== api\n")]
     assert f"secrets add {P}DV_DEADLINE_MS" in api_part
@@ -254,8 +254,8 @@ def test_assistant_has_complete_voice_configuration():
     assert 30 <= a["telephony_settings"]["time_limit_secs"] <= 14400
     assert a["interruption_settings"]["enable"] is True
     assert "start_speaking_plan" not in a["interruption_settings"]      # Flux does its own turn detection
-    assert "greeting" not in a                                          # start speak node greets (P12)
-    assert a["dynamic_variables_webhook_timeout_ms"] == 4000                # live /dv ~2.3 s (D-028)
+    assert "greeting" not in a                                          # the start speak node greets
+    assert a["dynamic_variables_webhook_timeout_ms"] == 4000                # observed live /dv ~2.3 s
     assert a["tool_ids"] == ["${TRANSFER_TOOL_ID}", "${HANGUP_TOOL_ID}"]
     assert "Asia/Kolkata" in a["instructions"] and "rupees" in a["instructions"]
 
@@ -395,7 +395,7 @@ def test_apply_mcp_only_needs_no_assistant_inputs(tmp_path):
     assert "token=****" in text and "t" * 40 not in text
 
 
-# ---------------------------------------------------------------- MCP registration refresh (D-026)
+# ---------------------------------------------------------------- MCP registration refresh
 
 MCP_ID = "7d68c01d-1111-4222-8333-944455556666"
 

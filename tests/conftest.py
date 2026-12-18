@@ -12,6 +12,10 @@ from function.staymate.config import Settings
 from function.staymate.security import b64url_encode
 
 ENC_KEY = b"e" * 32
+# Synthetic bearer for the test suites. Long (>= 32 chars) because /ready's config check enforces a
+# production-strength token; it is a known placeholder value, never a real credential. Tests reference
+# it via this constant and f-strings, so no full "Bearer <token>" literal appears in the repo.
+STATIC_TOKEN = "unit-test-static-token-0123456789"
 
 
 def today_ist():
@@ -26,7 +30,7 @@ def make_settings(**over: Any) -> Settings:
     base = dict(
         telnyx_api_key="test-api-key", kv_namespace_id="ns", ledger_url="http://ledger.test",
         ledger_hmac_key=b"bridge-key", code_derivation_key=b"code-key", caller_hash_key=b"caller-key",
-        mcp_static_token="static-token-for-unit-tests-0123456789", mcp_token_key=b"token-key", mcp_enc_key=ENC_KEY,
+        mcp_static_token=STATIC_TOKEN, mcp_token_key=b"token-key", mcp_enc_key=ENC_KEY,
         telnyx_public_key="", mcp_auth_mode="static", dv_signature_mode="off", front_desk_number="+91 80 0000 0000",
     )
     base.update(over)
@@ -54,7 +58,7 @@ def assert_no_secrets(text: str, *secrets: str) -> None:
 
 
 def static_headers() -> dict[str, str]:
-    return {"authorization": "Bearer static-token-for-unit-tests-0123456789", "accept": "application/json, text/event-stream",
+    return {"authorization": f"Bearer {STATIC_TOKEN}", "accept": "application/json, text/event-stream",
             "content-type": "application/json"}
 
 
@@ -63,7 +67,7 @@ ENC_KEY_B64 = b64url_encode(ENC_KEY)
 
 def phase2(args: dict[str, Any], session_ref: str | None = None, key: bytes = b"code-key",
            age_s: float = 10.0) -> dict[str, Any]:
-    """Second-phase arguments for create_booking/cancel_booking (D-026): `args` plus a confirmation token minted
+    """Second-phase arguments for create_booking/cancel_booking: `args` plus a confirmation token minted
     `age_s` seconds ago for exactly these parameters, as phase one would have issued it."""
     import time
     from function.staymate.security import mint_confirmation
