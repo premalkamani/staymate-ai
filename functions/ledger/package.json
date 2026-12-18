@@ -1,0 +1,21 @@
+{
+  "name": "staymate-ledger",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "StayMate AI HotelLedger Stateful Actor and HMAC bridge (Telnyx Edge Function)",
+  "main": "src/index.ts",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test test/*.test.ts",
+    "dev": "node dev/server.ts"
+  },
+  "dependencies": {
+    "@telnyx/edge-runtime": "0.16.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

@@ -1,0 +1,21 @@
+# Telnyx Edge umbrella manifest for the HotelLedger actor + HMAC bridge (TypeScript; D-011).
+# Shape follows the CLI v0.8.0 `new-func --actor` template: name, main, compatibility_date, [[actors]],
+# [edge_compute]. `ship` requires [edge_compute] func_id/func_name; the function is created once with
+# `telnyx-edge new-func` and scripts/deploy.py writes that block below (account-specific id, not a secret).
+name = "staymate-cc-ledger"
+main = "src/index.ts"
+compatibility_date = "2026-05-01"   # required by `ship` for telnyx.toml projects; value of the CLI scaffold
+
+[[actors]]
+binding = "HOTEL_LEDGER"
+type    = "HotelLedger"
+
+# The actor runs in its own runtime and does not receive project secrets as process.env (live 2026-12-15).
+# It reads the pepper with this.env.SECRETS.get("VERIFICATION_PEPPER") (src/hotel-ledger.ts). `name` is the
+# secret uploaded by scripts/deploy.py (ledger_secrets step); the value never appears in this file.
+[[secrets]]
+binding = "VERIFICATION_PEPPER"
+name    = "STAYMATE_CC_VERIFICATION_PEPPER"
+
+[edge_compute]
+func_name = "staymate-cc-ledger"

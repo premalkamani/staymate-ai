@@ -1,0 +1,9 @@
+# Development-only configuration for the repository (the deployable package is functions/api).
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["functions/api", "."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+  "integration: needs the local ledger dev server (Node)",
+]

@@ -1,0 +1,125 @@
+{
+  "name": "staymate-cc-tools",
+  "type": "http",
+  "url": "${API_URL}/mcp",
+  "api_key_ref": "${MCP_SECRET_REF}",
+  "allowed_tools": [
+    "check_room_availability",
+    "create_booking",
+    "get_booking_details",
+    "cancel_booking",
+    "get_hotel_information"
+  ],
+  "store_fields_as_variables": [
+    {
+      "tool_name": "check_room_availability",
+      "name": "availability_status",
+      "value_path": "status"
+    },
+    {
+      "tool_name": "check_room_availability",
+      "name": "booking_status",
+      "value_path": "data.reset_status"
+    },
+    {
+      "tool_name": "create_booking",
+      "name": "booking_status",
+      "value_path": "status"
+    },
+    {
+      "tool_name": "create_booking",
+      "name": "booking_reference_spoken",
+      "value_path": "data.reference_spoken"
+    },
+    {
+      "tool_name": "create_booking",
+      "name": "verification_code_spoken",
+      "value_path": "data.verification_code_spoken"
+    },
+    {
+      "tool_name": "create_booking",
+      "name": "booking_summary",
+      "value_path": "data.summary"
+    },
+    {
+      "tool_name": "get_booking_details",
+      "name": "lookup_status",
+      "value_path": "status"
+    },
+    {
+      "tool_name": "get_booking_details",
+      "name": "cancel_status",
+      "value_path": "data.reset_status"
+    },
+    {
+      "tool_name": "cancel_booking",
+      "name": "cancel_status",
+      "value_path": "status"
+    },
+    {
+      "tool_name": "cancel_booking",
+      "name": "cancelled_reference_spoken",
+      "value_path": "data.reference_spoken"
+    },
+    {
+      "tool_name": "create_booking",
+      "name": "booking_readback",
+      "value_path": "data.readback"
+    },
+    {
+      "tool_name": "create_booking",
+      "name": "booking_confirmation_token",
+      "value_path": "data.confirmation_token"
+    },
+    {
+      "tool_name": "create_booking",
+      "name": "booking_quote",
+      "value_path": "data.quote_id"
+    },
+    {
+      "tool_name": "create_booking",
+      "name": "booking_guest_name",
+      "value_path": "data.guest_name"
+    },
+    {
+      "tool_name": "cancel_booking",
+      "name": "cancel_readback",
+      "value_path": "data.readback"
+    },
+    {
+      "tool_name": "cancel_booking",
+      "name": "cancel_confirmation_token",
+      "value_path": "data.confirmation_token"
+    },
+    {
+      "tool_name": "check_room_availability",
+      "name": "booking_readback",
+      "value_path": "data.reset_status"
+    },
+    {
+      "tool_name": "check_room_availability",
+      "name": "booking_confirmation_token",
+      "value_path": "data.reset_status"
+    },
+    {
+      "tool_name": "check_room_availability",
+      "name": "booking_quote",
+      "value_path": "data.reset_status"
+    },
+    {
+      "tool_name": "check_room_availability",
+      "name": "booking_guest_name",
+      "value_path": "data.reset_status"
+    },
+    {
+      "tool_name": "get_booking_details",
+      "name": "cancel_readback",
+      "value_path": "data.reset_status"
+    },
+    {
+      "tool_name": "get_booking_details",
+      "name": "cancel_confirmation_token",
+      "value_path": "data.reset_status"
+    }
+  ]
+}

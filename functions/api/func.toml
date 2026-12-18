@@ -1,0 +1,12 @@
+# Telnyx Edge Function manifest (classic func.toml, Python ASGI) for staymate-cc-api.
+# Shape follows the CLI v0.8.0 `new-func --language python` template: [edge_compute] func_id + func_name.
+# Python functions need no compatibility_date (that field is for telnyx.toml / JS runtime projects).
+# `ship` requires func_id: the function is created once with `telnyx-edge new-func` and scripts/deploy.py
+# writes the id here (account-specific, not a secret). Dependencies come from pyproject.toml (resolved by uv).
+[edge_compute]
+func_name = "staymate-cc-api"
+
+# Injects TELNYX_API_KEY for KV REST calls (docs/VALIDATION.md V5). [telnyx] is the CLI's current
+# singleton binding (`[[telnyx_api]]` is deprecated).
+[telnyx]
+binding = "TELNYX"

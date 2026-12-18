@@ -1,0 +1,32 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.local.json
+.telnyx/
+reports/*.tmp
+.deploy/
+.coverage
+.mypy_cache/
+*.log
+
+# Live evidence and operator artefacts (D-028): conversation exports, call transcripts/recordings, platform logs
+# and review archives contain caller speech, phone numbers and booking credentials. Never commit them; keep
+# sanitized excerpts in docs/ instead.
+call_review*/
+conversation*.json
+conversations.json
+*.zip
+*.csv
+*.mp3
+*.wav
+logs/
+*.jsonl
+# Deployment snapshots (.deploy/ above holds assistant/MCP snapshots and state) and local test artefacts
+.deploy*/
+scratch/
