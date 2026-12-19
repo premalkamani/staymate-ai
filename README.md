@@ -308,9 +308,3 @@ What the suites cover, at each level:
   secret printed).
 - Acceptance [Local-HTTP]: caller journeys through MCP against the real ledger dev server.
 
-## Sharing the project
-Create a clean archive of the committed tree. It excludes `.venv`, `node_modules`, `.env`, `.deploy` and caches,
-because those are ignored and never committed:
-```bash
-git archive --format=zip --prefix=staymate-ai/ -o staymate-ai.zip HEAD
-```
